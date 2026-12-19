@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Marks Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;background:#f3f6fa;color:#222}
+  header{background:#1F4E78;color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:22px}
+  .wrap{padding:20px;max-width:1200px;margin:auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+  .card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .card small{color:#666}.card b{display:block;font-size:24px;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+  .box{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .box h3{margin:0 0 10px;font-size:16px}
+  select{padding:6px;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:#1F4E78;color:#fff;padding:8px}
+  td{padding:7px;border-bottom:1px solid #e3e8ee;text-align:center}
+  td:nth-child(2){text-align:left}
+  .pass{color:#1a7f37;font-weight:bold}.fail{color:#c62828;font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>Student Marks Dashboard (20 students, 5 subjects)</h1></header>
+<div class="wrap">
+  <div class="cards" id="cards"></div>
+  <div class="grid">
+    <div class="box"><h3>Total Marks by Student</h3><canvas id="c1"></canvas></div>
+    <div class="box"><h3>Average Marks by Subject</h3><canvas id="c2"></canvas></div>
+    <div class="box"><h3>Pass vs Fail</h3><canvas id="c3"></canvas></div>
+    <div class="box"><h3>Student Profile</h3>
+      <select id="sel"></select><canvas id="c4"></canvas></div>
+  </div>
+  <div class="box" style="margin-top:16px"><h3>Data Table</h3><div style="overflow-x:auto"><table id="tbl"></table></div></div>
+</div>
+<script>
+const data = [{"Roll No": 1, "Student Name": "Aarav Sharma", "Maths": 76, "Physics": 54, "Chemistry": 85, "English": 41, "Computer": 44, "Total": 300, "Percentage": 0.6, "Result": "Pass"}, {"Roll No": 2, "Student Name": "Priya Singh", "Maths": 47, "Physics": 81, "Chemistry": 42, "English": 62, "Computer": 39, "Total": 271, "Percentage": 0.542, "Result": "Fail"}, {"Roll No": 3, "Student Name": "Rohan Verma", "Maths": 46, "Physics": 90, "Chemistry": 88, "English": 43, "Computer": 65, "Total": 332, "Percentage": 0.664, "Result": "Pass"}, {"Roll No": 4, "Student Name": "Neha Gupta", "Maths": 46, "Physics": 89, "Chemistry": 42, "English": 50, "Computer": 63, "Total": 290, "Percentage": 0.58, "Result": "Pass"}, {"Roll No": 5, "Student Name": "Karan Mehta", "Maths": 42, "Physics": 85, "Chemistry": 41, "English": 63, "Computer": 40, "Total": 271, "Percentage": 0.542, "Result": "Pass"}, {"Roll No": 6, "Student Name": "Sneha Patil", "Maths": 52, "Physics": 72, "Chemistry": 88, "English": 53, "Computer": 50, "Total": 315, "Percentage": 0.63, "Result": "Pass"}, {"Roll No": 7, "Student Name": "Arjun Yadav", "Maths": 74, "Physics": 58, "Chemistry": 48, "English": 59, "Computer": 82, "Total": 321, "Percentage": 0.642, "Result": "Pass"}, {"Roll No": 8, "Student Name": "Pooja Joshi", "Maths": 47, "Physics": 43, "Chemistry": 42, "English": 61, "Computer": 98, "Total": 291, "Percentage": 0.582, "Result": "Pass"}, {"Roll No": 9, "Student Name": "Vikram Rao", "Maths": 89, "Physics": 75, "Chemistry": 94, "English": 93, "Computer": 81, "Total": 432, "Percentage": 0.864, "Result": "Pass"}, {"Roll No": 10, "Student Name": "Anjali Nair", "Maths": 73, "Physics": 66, "Chemistry": 58, "English": 66, "Computer": 45, "Total": 308, "Percentage": 0.616, "Result": "Pass"}, {"Roll No": 11, "Student Name": "Rahul Das", "Maths": 73, "Physics": 98, "Chemistry": 78, "English": 92, "Computer": 71, "Total": 412, "Percentage": 0.824, "Result": "Pass"}, {"Roll No": 12, "Student Name": "Isha Kapoor", "Maths": 44, "Physics": 50, "Chemistry": 88, "English": 56, "Computer": 78, "Total": 316, "Percentage": 0.632, "Result": "Pass"}, {"Roll No": 13, "Student Name": "Manish Tiwari", "Maths": 54, "Physics": 97, "Chemistry": 88, "English": 40, "Computer": 44, "Total": 323, "Percentage": 0.646, "Result": "Pass"}, {"Roll No": 14, "Student Name": "Kavya Reddy", "Maths": 75, "Physics": 78, "Chemistry": 79, "English": 98, "Computer": 93, "Total": 423, "Percentage": 0.846, "Result": "Pass"}, {"Roll No": 15, "Student Name": "Sahil Khan", "Maths": 43, "Physics": 46, "Chemistry": 69, "English": 95, "Computer": 43, "Total": 296, "Percentage": 0.592, "Result": "Pass"}, {"Roll No": 16, "Student Name": "Riya Desai", "Maths": 42, "Physics": 74, "Chemistry": 92, "English": 71, "Computer": 84, "Total": 363, "Percentage": 0.726, "Result": "Pass"}, {"Roll No": 17, "Student Name": "Aditya Jain", "Maths": 79, "Physics": 37, "Chemistry": 94, "English": 80, "Computer": 56, "Total": 346, "Percentage": 0.692, "Result": "Fail"}, {"Roll No": 18, "Student Name": "Meera Iyer", "Maths": 49, "Physics": 98, "Chemistry": 42, "English": 62, "Computer": 71, "Total": 322, "Percentage": 0.644, "Result": "Pass"}, {"Roll No": 19, "Student Name": "Nikhil Yadav", "Maths": 51, "Physics": 66, "Chemistry": 85, "English": 85, "Computer": 98, "Total": 385, "Percentage": 0.77, "Result": "Pass"}, {"Roll No": 20, "Student Name": "Divya Shah", "Maths": 45, "Physics": 56, "Chemistry": 92, "English": 86, "Computer": 70, "Total": 349, "Percentage": 0.698, "Result": "Pass"}];
+const subjects = ["Maths","Physics","Chemistry","English","Computer"];
+const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+const passN = data.filter(d=>d.Result==="Pass").length;
+const topper = data.reduce((a,b)=>b.Total>a.Total?b:a);
+const subAvg = subjects.map(s=>+avg(data.map(d=>d[s])).toFixed(1));
+
+document.getElementById("cards").innerHTML = [
+  ["Students", data.length],
+  ["Class Average %", (avg(data.map(d=>d.Percentage))*100).toFixed(1)+"%"],
+  ["Pass / Fail", passN+" / "+(data.length-passN)],
+  ["Topper", topper["Student Name"]+" ("+topper.Total+")"]
+].map(c=>`<div class="card"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+
+new Chart("c1",{type:"bar",data:{labels:data.map(d=>d["Student Name"].split(" ")[0]),
+  datasets:[{label:"Total (out of 500)",data:data.map(d=>d.Total),backgroundColor:"#2E75B6"}]},
+  options:{plugins:{legend:{display:false}}}});
+new Chart("c2",{type:"bar",data:{labels:subjects,
+  datasets:[{label:"Average",data:subAvg,backgroundColor:["#2E75B6","#ED7D31","#70AD47","#FFC000","#7030A0"]}]},
+  options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+new Chart("c3",{type:"doughnut",data:{labels:["Pass","Fail"],
+  datasets:[{data:[passN,data.length-passN],backgroundColor:["#70AD47","#C00000"]}]}});
+
+const sel = document.getElementById("sel");
+data.forEach((d,i)=>sel.add(new Option(d["Student Name"],i)));
+const radar = new Chart("c4",{type:"radar",data:{labels:subjects,datasets:[
+  {label:"Student",data:subjects.map(s=>data[0][s]),backgroundColor:"rgba(46,117,182,.3)",borderColor:"#2E75B6"},
+  {label:"Class avg",data:subAvg,borderColor:"#ED7D31",borderDash:[5,5],fill:false}]},
+  options:{scales:{r:{min:0,max:100}}}});
+sel.onchange = ()=>{const d=data[sel.value];
+  radar.data.datasets[0].label=d["Student Name"];
+  radar.data.datasets[0].data=subjects.map(s=>d[s]);radar.update();};
+radar.data.datasets[0].label=data[0]["Student Name"];radar.update();
+
+document.getElementById("tbl").innerHTML =
+  "<tr>"+["Roll","Name",...subjects,"Total","%","Result"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+  data.map(d=>`<tr><td>${d["Roll No"]}</td><td>${d["Student Name"]}</td>${subjects.map(s=>`<td>${d[s]}</td>`).join("")}
+  <td>${d.Total}</td><td>${(d.Percentage*100).toFixed(1)}%</td><td class="${d.Result.toLowerCase()}">${d.Result}</td></tr>`).join("");
+</script>
+</body>
+</html>

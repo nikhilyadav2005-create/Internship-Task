@@ -1,0 +1,10 @@
+x = int(input("Task 7 - Enter first integer: "))
+y = int(input("Task 7 - Enter second integer: "))
+print("Add:", x + y)
+print("Sub:", x - y)
+print("Mul:", x * y)
+if y != 0:
+    print("Div:", x / y)
+    print("Floor Div:", x // y)
+    print("Modulus:", x % y)
+print("Power:", x ** y)
